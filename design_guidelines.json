@@ -1,0 +1,157 @@
+{
+  "theme_and_archetype": {
+    "domain": "Volunteering & Community (Michigan-focused)",
+    "theme": "Light",
+    "archetype": "Archetype 1: Organic & Earthy",
+    "reasoning": "Volunteering is about community, grounding, and real-world impact. Using a clinical tech-bro aesthetic breaks trust. The aesthetic must feel warm, human, and rooted in Michigan's physical landscape—deep lakes, dense pines, and sandy dunes. We use high-contrast text to ensure it doesn't become a 'muddy' eco-theme.",
+    "emotional_tone": "Grounded, Trustworthy, Active, Community-Driven"
+  },
+  "typography": {
+    "strategy": "The 'Editorial Organic' approach. We combine a bold, geometric-yet-human sans for massive headings with a highly legible, wide sans for data and body. No default system fonts.",
+    "fonts": {
+      "heading": {
+        "family": "Outfit",
+        "expo_package": "@expo-google-fonts/outfit",
+        "weights": ["700", "900"],
+        "usage": "H1, H2, massive numbers on leaderboards, screen titles."
+      },
+      "body": {
+        "family": "Plus Jakarta Sans",
+        "expo_package": "@expo-google-fonts/plus-jakarta-sans",
+        "weights": ["400", "500", "600"],
+        "usage": "All standard text, descriptions, buttons, tags."
+      }
+    },
+    "hierarchy": {
+      "h1": { "fontSize": 40, "lineHeight": 44, "letterSpacing": -1, "fontFamily": "Outfit_700Bold" },
+      "h2": { "fontSize": 28, "lineHeight": 34, "letterSpacing": -0.5, "fontFamily": "Outfit_700Bold" },
+      "h3": { "fontSize": 20, "lineHeight": 26, "letterSpacing": -0.2, "fontFamily": "Outfit_700Bold" },
+      "body_large": { "fontSize": 18, "lineHeight": 26, "fontFamily": "PlusJakartaSans_500Medium" },
+      "body": { "fontSize": 16, "lineHeight": 24, "fontFamily": "PlusJakartaSans_400Regular" },
+      "label": { "fontSize": 12, "lineHeight": 16, "letterSpacing": 1, "textTransform": "uppercase", "fontFamily": "PlusJakartaSans_600SemiBold" }
+    }
+  },
+  "color_palette": {
+    "background": {
+      "primary": "#F4F3ED",
+      "secondary": "#FFFFFF",
+      "tertiary": "#EAE8DF"
+    },
+    "text": {
+      "primary": "#0A131A",
+      "secondary": "#4A5965",
+      "tertiary": "#8392A0"
+    },
+    "brand": {
+      "superior_blue": "#0F2537",
+      "michigan_pine": "#1E3F33",
+      "sandstone": "#D9CBB6",
+      "cherry_red": "#D9383A",
+      "cherry_red_light": "#FDECEB"
+    },
+    "status": {
+      "success": "#2D6A4F",
+      "warning": "#D48B29",
+      "error": "#D9383A"
+    }
+  },
+  "layout_and_spacing": {
+    "spacing_scale": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "xl": 32,
+      "2xl": 48
+    },
+    "container": {
+      "paddingHorizontal": 24,
+      "gap": 16
+    },
+    "border_radius": {
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "pill": 9999
+    },
+    "shadows": {
+      "ambient": {
+        "shadowColor": "#0F2537",
+        "shadowOffset": { "width": 0, "height": 8 },
+        "shadowOpacity": 0.06,
+        "shadowRadius": 24,
+        "elevation": 4
+      },
+      "heavy": {
+        "shadowColor": "#0F2537",
+        "shadowOffset": { "width": 0, "height": 16 },
+        "shadowOpacity": 0.1,
+        "shadowRadius": 32,
+        "elevation": 8
+      }
+    }
+  },
+  "components": {
+    "cards": {
+      "opportunity_card": "Solid white background, no outer borders, ambient shadow. Internal padding 16px. Use a wide aspect ratio image (16:9) at the top, clipped to the top border radii.",
+      "leaderboard_row": "Flat background. Superior Blue text. Rank number should be massive (Outfit font) fading into the background (opacity 0.1) acting as a watermark behind the user's name."
+    },
+    "buttons": {
+      "primary": "Background: Superior Blue or Cherry Red. Text: White. Padding: Vertical 16px, Horizontal 24px. Radius: Pill (9999px) to contrast with boxy cards. Font: Plus Jakarta Sans SemiBold.",
+      "secondary": "Background: Transparent. Border: 2px solid Superior Blue. Text: Superior Blue. Radius: Pill."
+    },
+    "navigation": {
+      "bottom_tab": "Background: White. Active tint: Superior Blue. Inactive: Tertiary text color. Hide labels if possible, rely on clean icons.",
+      "header": "Transparent header matching the background color (F4F3ED), large title configuration to give it a premium editorial feel."
+    },
+    "tags": {
+      "category_tag": "Background: Cherry Red Light. Text: Cherry Red. Radius: 8px. Padding: 4px 12px. Small label typography."
+    }
+  },
+  "icons_and_assets": {
+    "library": "@expo/vector-icons",
+    "icon_set": "PhosphorIcons or Feather (Clean, minimal line icons). Avoid heavy/filled icons unless active.",
+    "illustrations": "Do not use generic vector people. Rely purely on typography, colors, and the real photographic assets provided."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_volunteer",
+        "url": "https://images.pexels.com/photos/6646926/pexels-photo-6646926.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Volunteers handing out donations. Use for main discovery feed hero or onboarding."
+      },
+      {
+        "category": "landscape_michigan_1",
+        "url": "https://images.pexels.com/photos/36284667/pexels-photo-36284667.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Lake Superior cliffs. Use as profile background or header imagery for the State Leaderboard."
+      },
+      {
+        "category": "landscape_michigan_2",
+        "url": "https://images.pexels.com/photos/19219015/pexels-photo-19219015.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Lake Michigan dunes. Use as background for the 'Co-volunteer' / Friends page header."
+      },
+      {
+        "category": "activity_cleanup",
+        "url": "https://images.unsplash.com/photo-1758599668280-317754ffe1aa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MjJ8MHwxfHNlYXJjaHw0fHx2b2x1bnRlZXJzJTIwY29tbXVuaXR5JTIwb3V0ZG9vcnxlbnwwfHx8fDE3NzY5Njg5ODF8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Volunteers checking a clipboard. Use for 'Nonprofit Dashboard' or opportunity mock data."
+      }
+    ]
+  },
+  "instructions_to_main_agent": {
+    "critical_rules": [
+      "NO HTML OR TAILWIND CSS. The target is a mobile app using React Native Expo.",
+      "Use STRICTLY React Native primitives (`View`, `Text`, `TouchableOpacity`, `ScrollView`, `Image`, `StyleSheet`, `FlatList`).",
+      "Do NOT use `className` anywhere.",
+      "All styling must be done via `StyleSheet.create({})` or inline style arrays. Follow the design guidelines JSON for colors and typography.",
+      "Use Expo Google Fonts to load the custom fonts ('Outfit' and 'Plus Jakarta Sans'). Ensure app does not crash while fonts are loading (use `useFonts` hook and `AppLoading` or `expo-splash-screen`).",
+      "Never center everything. Embrace asymmetry and generous padding. The mobile screen is small, but that means negative space is even more critical.",
+      "Do NOT use full-screen colored gradients. Rely on the solid earthy background (`#F4F3ED`) with high contrast elements.",
+      "Incorporate the 'data-testid' attribute in interactive elements (e.g., `<TouchableOpacity testID='login-button'>`) as React Native uses 'testID' instead of 'data-testid'."
+    ],
+    "ux_flows": [
+      "Hour Tracker: Must feel incredibly rewarding. Use a large, bold 'Outfit' font for the hours number. Include subtle visual progress cues.",
+      "Leaderboards: Segment via a custom Top Tab bar. Keep rows tight but legible. Differentiate the active user's row with a slight background tint (e.g., Cherry Red Light).",
+      "Co-Volunteer: Represent friends visually with rounded avatar images overlapping each other (negative margin on X axis) to show community density."
+    ]
+  }
+}
