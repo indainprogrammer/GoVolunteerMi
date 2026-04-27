@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../src/auth';
 import { colors, font, spacing, radius, shadow } from '../../src/theme';
+import { Logo } from '../../src/components/Logo';
 
 const CATEGORIES = ['All', 'Food', 'Environment', 'Education', 'Animals', 'Community', 'Health', 'Youth'];
 
@@ -43,6 +44,10 @@ export default function Home() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <Logo size={36} />
+          <Text style={styles.brand}>MI Volunteer</Text>
+        </View>
         <View>
           <Text style={styles.greet}>Hey, {user?.name?.split(' ')[0] || 'friend'}</Text>
           <Text style={styles.headline}>Find your next{'\n'}shift.</Text>
@@ -129,6 +134,8 @@ function formatDate(d: string) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md },
+  headerTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  brand: { ...font.bodyBold, color: colors.superiorBlue, fontSize: 15 },
   greet: { ...font.label, color: colors.textTertiary, marginBottom: spacing.xs },
   headline: { ...font.h1, color: colors.textPrimary },
   chipsRow: { paddingHorizontal: spacing.lg, gap: spacing.sm, paddingVertical: spacing.sm },

@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors, font, spacing, radius, shadow } from '../src/theme';
+import { Logo } from '../src/components/Logo';
 
 export default function Welcome() {
   const router = useRouter();
@@ -20,6 +21,9 @@ export default function Welcome() {
         >
           <View style={styles.heroOverlay} />
           <View style={styles.heroContent}>
+            <View style={styles.brandRow}>
+              <Logo size={44} showWordmark variant="inverted" />
+            </View>
             <View style={styles.badge}>
               <Text style={styles.badgeText}>MICHIGAN ONLY</Text>
             </View>
@@ -93,8 +97,9 @@ const styles = StyleSheet.create({
   heroContent: {
     flex: 1,
     padding: spacing.lg,
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
   },
+  brandRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm },
   badge: {
     alignSelf: 'flex-start',
     backgroundColor: colors.cherryRed,

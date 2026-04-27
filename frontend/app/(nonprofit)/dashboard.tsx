@@ -7,6 +7,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth, formatApiError } from '../../src/auth';
 import { colors, font, spacing, radius, shadow } from '../../src/theme';
+import { Logo } from '../../src/components/Logo';
 
 export default function Dashboard() {
   const { api, user } = useAuth();
@@ -60,6 +61,10 @@ export default function Dashboard() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <View>
+            <View style={styles.headerTop}>
+              <Logo size={36} />
+              <Text style={styles.brand}>MI Volunteer</Text>
+            </View>
             <Text style={styles.label}>NONPROFIT</Text>
             <Text style={styles.title}>{user?.org_name || user?.name}</Text>
             <Text style={styles.sub} numberOfLines={2}>{user?.org_description}</Text>
@@ -122,6 +127,8 @@ export default function Dashboard() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   list: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  headerTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  brand: { ...font.bodyBold, color: colors.superiorBlue, fontSize: 15 },
   label: { ...font.label, color: colors.textTertiary, marginBottom: spacing.xs },
   title: { ...font.h1, color: colors.textPrimary, marginBottom: spacing.xs },
   sub: { ...font.body, color: colors.textSecondary, marginBottom: spacing.lg },

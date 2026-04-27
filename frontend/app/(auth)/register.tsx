@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useAuth, formatApiError, Role } from '../../src/auth';
 import { colors, font, spacing, radius } from '../../src/theme';
+import { Logo } from '../../src/components/Logo';
 
 export default function Register() {
   const router = useRouter();
@@ -65,6 +66,8 @@ export default function Register() {
           <TouchableOpacity testID="back-button" style={styles.back} onPress={() => router.back()}>
             <Feather name="arrow-left" size={22} color={colors.textPrimary} />
           </TouchableOpacity>
+
+          <Logo size={44} showWordmark style={{ marginBottom: spacing.md }} />
 
           <View style={[styles.pill, isVolunteer ? styles.pillBlue : styles.pillRed]}>
             <Text style={[styles.pillText, { color: isVolunteer ? colors.bg : colors.cherryRed }]}>
