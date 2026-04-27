@@ -12,7 +12,7 @@ import { colors, font, spacing, radius, shadow } from '../../src/theme';
 export default function OpportunityDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { api, user } = useAuth();
-  const router = useRouter();
+  const router = useRouter();         
   const [opp, setOpp] = useState<any>(null);
   const [co, setCo] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +26,7 @@ export default function OpportunityDetail() {
       setOpp(data);
       if (user?.role === 'volunteer') {
         const mine = await api.get('/my/signups');
-        setSignedUp(mine.data.some((o: any) => o.id === id));
+        setSig nedUp(mine.data.some((o: any) => o.id === id));
         const coVol = await api.get(`/opportunities/${id}/co-volunteers`);
         setCo(coVol.data);
       }

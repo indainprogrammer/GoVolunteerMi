@@ -8,10 +8,9 @@ import os
 import uuid
 import logging
 import bcrypt
-import jwt
+import jwt 
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional, Literal
-
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, status
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -544,7 +543,7 @@ async def seed():
     logger.info("Seeding MI Volunteer database...")
 
     nonprofits = [
-        {
+        { 
             "email": "nonprofit@test.com", "name": "Operations Lead",
             "org_name": "Forgotten Harvest Detroit",
             "org_description": "Rescuing surplus food and delivering it to emergency food providers across Metro Detroit.",
