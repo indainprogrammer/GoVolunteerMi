@@ -5,7 +5,7 @@ export const colors = {
   bgTertiary: '#DDEAF6',   // logo's light-blue backdrop
 
   // Text
-  textPrimary: '#0F1419',  // logo ink
+  textPrimary: '#0c0c0c',  // logo ink
   textSecondary: '#4A5965',
   textTertiary: '#8392A0',
 
@@ -13,7 +13,7 @@ export const colors = {
   superiorBlue: '#1B4A6F',   // deep navy
   michiganPine: '#2D7DB8',   // sky blue (used for primary buttons & accept actions)
   sandstone: '#DDEAF6',      // light-blue muted on dark hero overlays
-  cherryRed: '#E8A220',      // golden amber (logo yellow, deeper for CTA contrast)
+  cherryRed: '#ffd78c',      // golden amber (logo yellow, deeper for CTA contrast)
   cherryRedLight: '#FBEBC9', // soft gold tint
 
   // Status

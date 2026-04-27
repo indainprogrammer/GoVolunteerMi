@@ -103,7 +103,6 @@ class RegisterIn(BaseModel):
     role: Literal["volunteer", "nonprofit"]
     city: Optional[str] = None
     county: Optional[str] = None
-    # nonprofit-only
     org_name: Optional[str] = None
     org_description: Optional[str] = None
 
@@ -116,13 +115,13 @@ class LoginIn(BaseModel):
 class OpportunityIn(BaseModel):
     title: str
     description: str
-    category: str  # e.g., Food, Environment, Education, Animals, Community
+    category: str
     city: str
     county: str
     address: Optional[str] = ""
-    date: str  # ISO string e.g. "2026-03-15"
-    start_time: str  # "09:00"
-    end_time: str  # "13:00"
+    date: str
+    start_time: str
+    end_time: str
     volunteers_needed: int = 10
     image_url: Optional[str] = None
 
@@ -208,7 +207,6 @@ async def get_opportunity(opp_id: str):
     opp = await db.opportunities.find_one({"id": opp_id})
     if not opp:
         raise HTTPException(status_code=404, detail="Not found")
-    # attach signups list
     signups = await db.signups.find({"opportunity_id": opp_id}).to_list(500)
     signup_users = []
     for s in signups:
@@ -296,7 +294,6 @@ async def my_signups(user: dict = Depends(require_volunteer)):
 # --- Co-Volunteer / Friends ---
 @api.get("/friends")
 async def list_friends(user: dict = Depends(require_volunteer)):
-    """Returns accepted friends."""
     rels = await db.friendships.find({
         "$or": [{"user_id": user["id"]}, {"target_id": user["id"]}],
         "status": "accepted",
@@ -362,8 +359,6 @@ async def accept_friend(request_id: str, user: dict = Depends(require_volunteer)
 
 @api.get("/opportunities/{opp_id}/co-volunteers")
 async def co_volunteers(opp_id: str, user: dict = Depends(require_volunteer)):
-    """Friends of current user who are also signed up for this opportunity."""
-    # Get friends
     rels = await db.friendships.find({
         "$or": [{"user_id": user["id"]}, {"target_id": user["id"]}],
         "status": "accepted",
@@ -417,7 +412,7 @@ async def my_invites(user: dict = Depends(require_volunteer)):
     return result
 
 
-# --- Hours (submit & approve) ---
+# --- Hours ---
 @api.post("/hours/submit")
 async def submit_hours(body: HourLogIn, user: dict = Depends(require_volunteer)):
     opp = await db.opportunities.find_one({"id": body.opportunity_id})
@@ -459,7 +454,6 @@ async def approve_hours(log_id: str, user: dict = Depends(require_nonprofit)):
     if log["status"] != "pending":
         raise HTTPException(status_code=400, detail="Already processed")
     await db.hour_logs.update_one({"id": log_id}, {"$set": {"status": "approved", "approved_at": datetime.now(timezone.utc).isoformat()}})
-    # increment user total_hours
     await db.users.update_one({"id": log["user_id"]}, {"$inc": {"total_hours": log["hours"]}})
     return {"ok": True}
 
@@ -549,7 +543,6 @@ async def seed():
         return
     logger.info("Seeding MI Volunteer database...")
 
-    # Nonprofits
     nonprofits = [
         {
             "email": "nonprofit@test.com", "name": "Operations Lead",
@@ -583,7 +576,6 @@ async def seed():
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
 
-    # Volunteers
     volunteers = [
         {"email": "alex@test.com", "name": "Alex Johnson", "city": "Detroit", "county": "Wayne", "hours": 42.5},
         {"email": "jamie@test.com", "name": "Jamie Chen", "city": "Ann Arbor", "county": "Washtenaw", "hours": 28.0},
@@ -606,7 +598,6 @@ async def seed():
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
 
-    # Friendships: alex <-> jamie, alex <-> morgan, jamie <-> riley
     pairs = [
         ("alex@test.com", "jamie@test.com"),
         ("alex@test.com", "morgan@test.com"),
@@ -620,7 +611,6 @@ async def seed():
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
 
-    # Opportunities
     opps = [
         {
             "nonprofit": "Forgotten Harvest Detroit", "title": "Mobile Pantry Volunteer",
@@ -698,7 +688,6 @@ async def seed():
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
 
-    # Some signups: alex+jamie+riley on opp 0 (mobile pantry)
     for email in ["alex@test.com", "jamie@test.com", "riley@test.com"]:
         await db.signups.insert_one({
             "id": str(uuid.uuid4()),
@@ -706,7 +695,6 @@ async def seed():
             "user_id": volunteer_ids[email],
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
-    # alex + taylor on dog walker
     for email in ["alex@test.com", "taylor@test.com"]:
         await db.signups.insert_one({
             "id": str(uuid.uuid4()),
