@@ -9,7 +9,7 @@ import { useAuth } from '../../src/auth';
 import { colors, font, spacing, radius, shadow } from '../../src/theme';
 import { Logo } from '../../src/components/Logo';
 
-const CATEGORIES = ['All', 'Food', 'Environment', 'Education', 'Animals', 'Community', 'Health', 'Youth'];
+const CATEGORIES = ['All', 'Food', 'Environment', 'Education', 'Animals', 'Community', 'Health', 'Youth', 'Seniors', 'Homelessness', 'Arts', 'Veterans', 'Disaster Relief', 'Mental Health', 'Literacy'];
 
 export default function Home() {
   const router = useRouter();
@@ -140,6 +140,8 @@ const styles = StyleSheet.create({
   headline: { ...font.h1, color: colors.textPrimary },
   chipsRow: { paddingHorizontal: spacing.lg, gap: spacing.sm, paddingVertical: spacing.sm },
   chip: {
+    minWidth: 108,
+    alignItems: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,

@@ -26,7 +26,7 @@ export default function OpportunityDetail() {
       setOpp(data);
       if (user?.role === 'volunteer') {
         const mine = await api.get('/my/signups');
-        setSig nedUp(mine.data.some((o: any) => o.id === id));
+        setSig; nedUp(mine.data.some((o: any) => o.id === id));
         const coVol = await api.get(`/opportunities/${id}/co-volunteers`);
         setCo(coVol.data);
       }
