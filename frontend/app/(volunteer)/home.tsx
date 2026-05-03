@@ -141,6 +141,8 @@ const styles = StyleSheet.create({
   chipsRow: { paddingHorizontal: spacing.lg, gap: spacing.sm, paddingVertical: spacing.sm },
   chip: {
     minWidth: 108,
+    minHeight: 50,
+    maxHeight: 50,
     alignItems: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -160,12 +162,12 @@ const styles = StyleSheet.create({
     ...shadow.ambient,
     marginBottom: spacing.md,
   },
-  cardImage: { width: '100%', height: 160 },
+  cardImage: { width: '100%', height: 150 },
   cardBody: { padding: spacing.md },
   tagRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
   tag: {
     backgroundColor: colors.cherryRedLight,
-    paddingHorizontal: spacing.sm + 4, paddingVertical: 4,
+    paddingHorizontal: spacing.sm + 4, paddingVertical: 10,
     borderRadius: radius.sm,
   },
   tagText: { ...font.label, color: colors.cherryRed, fontSize: 10 },

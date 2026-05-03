@@ -1,3 +1,14 @@
+import subprocess
+import sys
+def install(package):
+    subprocess.check_call([sys.executable, "-m", "pip", "install", package])
+
+install("dotenv")
+install("bcrypt")
+install("jwt")
+install("fastapi")
+install("motor")
+install('pydantic[email]')
 from dotenv import load_dotenv
 from pathlib import Path
 
@@ -16,7 +27,6 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
 
-
 # --- Config ---
 MONGO_URL = os.environ['MONGO_URL']
 DB_NAME = os.environ['DB_NAME']
@@ -32,6 +42,7 @@ api = APIRouter(prefix="/api")
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
 
 
 # --- Helpers ---
@@ -160,9 +171,10 @@ async def register(body: RegisterIn):
         "total_hours": 0.0,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    if body.role == "nonprofit":
+    if body.role == "nonprofit" :
         user_doc["org_name"] = body.org_name or body.name
         user_doc["org_description"] = body.org_description or ""
+        print("ready")
     await db.users.insert_one(user_doc)
     token = create_token(user_id, body.role)
     return {"token": token, "user": clean(user_doc)}
