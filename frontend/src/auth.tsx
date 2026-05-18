@@ -2,7 +2,19 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios, { AxiosInstance } from 'axios';
 
-const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+const envBackendUrl = process.env.EXPO_PUBLIC_BACKEND_URL;
+const BACKEND_URL = envBackendUrl || 'http://127.0.0.1:8000';
+
+if (envBackendUrl) {
+  console.info(`Using backend URL: ${envBackendUrl}`);
+  if (envBackendUrl.includes('preview.emergentagent.com')) {
+    console.warn(
+      'EXPO_PUBLIC_BACKEND_URL points to the preview backend; local backend may be required for local sign-in debugging.',
+    );
+  }
+} else {
+  console.warn('EXPO_PUBLIC_BACKEND_URL is not set; using fallback http://127.0.0.1:8000');
+}
 
 export type Role = 'volunteer' | 'nonprofit';
 
@@ -38,7 +50,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   const api = React.useMemo(() => {
-    const instance = axios.create({ baseURL: `${BACKEND_URL}/api` });
+    const backend = `${BACKEND_URL.replace(/\/$/, '')}/api`;
+    const instance = axios.create({ baseURL: backend });
     instance.interceptors.request.use(async (config) => {
       const t = await AsyncStorage.getItem('token');
       if (t) {
@@ -76,11 +89,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [refreshMe]);
 
   const login = async (email: string, password: string) => {
-    const { data } = await api.post('/auth/login', { email, password });
-    await AsyncStorage.setItem('token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
+    try {
+      console.log('🔐 Attempting login for:', email);
+      console.log('📡 Backend URL:', `${BACKEND_URL.replace(/\/$/, '')}/api`);
+      const { data } = await api.post('/auth/login', { email, password });
+      console.log('✅ Login successful, received token:', data.token.substring(0, 20) + '...');
+      await AsyncStorage.setItem('token', data.token);
+      setToken(data.token);
+      setUser(data.user);
+      return data.user;
+    } catch (error: any) {
+      console.error('❌ Login error:', error.message);
+      console.error('Error details:', error.response?.data || error.config);
+      throw error;
+    }
   };
 
   const register = async (payload: any) => {

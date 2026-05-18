@@ -1,14 +1,3 @@
-import subprocess
-import sys
-def install(package):
-    subprocess.check_call([sys.executable, "-m", "pip", "install", package])
-
-install("dotenv")
-install("bcrypt")
-install("jwt")
-install("fastapi")
-install("motor")
-install('pydantic[email]')
 from dotenv import load_dotenv
 from pathlib import Path
 
@@ -19,7 +8,7 @@ import os
 import uuid
 import logging
 import bcrypt
-import jwt 
+from jose import jwt 
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional, Literal
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, status
@@ -37,7 +26,6 @@ ACCESS_TTL_MIN = 60 * 24 * 7  # 7 days for mobile convenience
 client = AsyncIOMotorClient(MONGO_URL)
 db = client[DB_NAME]
 
-app = FastAPI()
 api = APIRouter(prefix="/api")
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -64,7 +52,10 @@ def create_token(user_id: str, role: str) -> str:
         "exp": datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TTL_MIN),
         "iat": datetime.now(timezone.utc),
     }
-    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALG)
+    token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALG)
+    if isinstance(token, bytes):
+        token = token.decode("utf-8")
+    return token
 
 
 def clean(doc: dict) -> dict:
@@ -173,8 +164,7 @@ async def register(body: RegisterIn):
     }
     if body.role == "nonprofit" :
         user_doc["org_name"] = body.org_name or body.name
-        user_doc["org_description"] = body.org_description or ""
-        print("ready")
+        user_doc["org_descripti on"] = body.org_description or ""
     await db.users.insert_one(user_doc)
     token = create_token(user_id, body.role)
     return {"token": token, "user": clean(user_doc)}
@@ -182,12 +172,19 @@ async def register(body: RegisterIn):
 
 @api.post("/auth/login")
 async def login(body: LoginIn):
-    email = body.email.lower().strip()
-    user = await db.users.find_one({"email": email})
-    if not user or not verify_password(body.password, user["password_hash"]):
-        raise HTTPException(status_code=401, detail="Invalid email or password")
-    token = create_token(user["id"], user["role"])
-    return {"token": token, "user": clean(user)}
+    try:
+        email = body.email.lower().strip()
+        user = await db.users.find_one({"email": email})
+        password_hash = user.get("password_hash") if user else None
+        if not user or not password_hash or not verify_password(body.password, password_hash):
+            raise HTTPException(status_code=401, detail="Invalid email or password")
+        token = create_token(user["id"], user["role"])
+        return {"token": token, "user": clean(user)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Login error: {type(e).__name__}: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error "+str(e))
 
 
 @api.get("/auth/me")
@@ -717,19 +714,21 @@ async def seed():
     logger.info("Seed complete.")
 
 
+
+app = FastAPI()
+
 @app.on_event("startup")
 async def on_startup():
-    await db.users.create_index("email", unique=True)
-    await db.opportunities.create_index("city")
-    await db.opportunities.create_index("county")
+    await db.users.create_index([("email", 1)], unique=True)
+    await db.opportunities.create_index([("city", 1)])
+    await db.opportunities.create_index([("county", 1)])
     await db.friendships.create_index([("user_id", 1), ("target_id", 1)])
     await seed()
 
 
 @app.on_event("shutdown")
-async def on_shutdown():
+def on_shutdown():
     client.close()
-
 
 app.include_router(api)
 

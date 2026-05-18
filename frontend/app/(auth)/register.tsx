@@ -44,6 +44,7 @@ export default function Register() {
       setError('Organization name is required');
       return;
     }
+
     setLoading(true);
     try {
       await register({ ...form, role });

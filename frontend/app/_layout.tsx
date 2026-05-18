@@ -18,6 +18,7 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (loading) return;
+    
     const first = segments[0] as string | undefined;
     const inAuth = first === '(auth)';
     const inVolunteer = first === '(volunteer)';
@@ -29,12 +30,19 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
         router.replace('/');
       }
     } else {
-      if (inAuth || first === undefined || first === 'index' || !first) {
-        if (user.role === 'volunteer') router.replace('/(volunteer)/home');
-        else router.replace('/(nonprofit)/dashboard');
+      // User is authenticated - route to appropriate section
+      if (inAuth || !first || first === 'index') {
+        // At root or in auth, redirect to appropriate dashboard
+        if (user.role === 'volunteer') {
+          router.replace('/(volunteer)/home');
+        } else if (user.role === 'nonprofit') {
+          router.replace('/(nonprofit)/dashboard');
+        }
       } else if (user.role === 'volunteer' && inNonprofit) {
+        // Volunteer trying to access nonprofit area
         router.replace('/(volunteer)/home');
       } else if (user.role === 'nonprofit' && inVolunteer) {
+        // Nonprofit trying to access volunteer area
         router.replace('/(nonprofit)/dashboard');
       }
     }

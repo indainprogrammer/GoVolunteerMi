@@ -27,6 +27,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(email.trim(), password);
+      // RouteGuard will handle navigation based on user role
     } catch (e: any) {
       setError(formatApiError(e));
     } finally {
@@ -57,7 +58,7 @@ export default function Login() {
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
-              placeholder="you@example.com"
+              placeholder="john.doe@mail.com"
               placeholderTextColor={colors.textTertiary}
             />
           </View>
@@ -70,7 +71,7 @@ export default function Login() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              placeholder="••••••••"
+              placeholder="Don't tell anyone!"
               placeholderTextColor={colors.textTertiary}
             />
           </View>
