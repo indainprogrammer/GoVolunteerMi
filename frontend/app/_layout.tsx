@@ -23,6 +23,7 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
     const inAuth = first === '(auth)';
     const inVolunteer = first === '(volunteer)';
     const inNonprofit = first === '(nonprofit)';
+    const isVerify = inAuth && (segments[1] as string) === 'verify';
 
     if (!user) {
       // Allow index (welcome) and (auth) screens
@@ -30,6 +31,8 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
         router.replace('/');
       }
     } else {
+      // Allow verify screen even when logged in
+      if (isVerify) return;
       // User is authenticated - route to appropriate section
       if (inAuth || !first || first === 'index') {
         // At root or in auth, redirect to appropriate dashboard
@@ -86,6 +89,7 @@ export default function RootLayout() {
             <Stack.Screen name="(volunteer)" />
             <Stack.Screen name="(nonprofit)" />
             <Stack.Screen name="opportunity/[id]" options={{ presentation: 'card' }} />
+            <Stack.Screen name="chat/[id]" options={{ presentation: 'card' }} />
           </Stack>
         </RouteGuard>
       </AuthProvider>

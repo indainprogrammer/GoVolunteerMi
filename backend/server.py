@@ -8,28 +8,59 @@ import os
 import uuid
 import logging
 import bcrypt
+import random
 from jose import jwt 
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional, Literal
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, status, BackgroundTasks
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
+from sendgrid import SendGridAPIClient
+from sendgrid.helpers.mail import Mail
 
 # --- Config ---
 MONGO_URL = os.environ['MONGO_URL']
 DB_NAME = os.environ['DB_NAME']
 JWT_SECRET = os.environ['JWT_SECRET']
+SENDGRID_API_KEY = os.environ.get('SENDGRID_API_KEY', '')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'noreply@mivolunteer.app')
 JWT_ALG = "HS256"
 ACCESS_TTL_MIN = 60 * 24 * 7  # 7 days for mobile convenience
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+
+def send_verification_email(to: str, name: str, code: str) -> bool:
+    """Best-effort send. Always logs the code so dev/QA can verify without inbox."""
+    logger.info(f"[VERIFICATION] {to} — code: {code}")
+    if not SENDGRID_API_KEY:
+        return False
+    try:
+        html = f"""
+        <div style="font-family: -apple-system, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px; background:#F5FAFE; border-radius: 16px;">
+          <h1 style="color:#1B4A6F; margin:0 0 8px;">Welcome to MI Volunteer, {name}!</h1>
+          <p style="color:#4A5965; font-size:16px;">Confirm your email to start tracking hours.</p>
+          <div style="background:#FFFFFF; border-radius:12px; padding:24px; margin:24px 0; text-align:center;">
+            <div style="color:#8392A0; font-size:12px; letter-spacing:1px;">YOUR CODE</div>
+            <div style="font-size:40px; font-weight:900; letter-spacing:8px; color:#1B4A6F; margin-top:8px;">{code}</div>
+          </div>
+          <p style="color:#8392A0; font-size:13px;">This code expires in 30 minutes. If you didn't sign up, ignore this email.</p>
+        </div>
+        """
+        msg = Mail(from_email=SENDER_EMAIL, to_emails=to, subject="Confirm your MI Volunteer account", html_content=html)
+        sg = SendGridAPIClient(SENDGRID_API_KEY)
+        resp = sg.send(msg)
+        return resp.status_code in (200, 201, 202)
+    except Exception as e:
+        logger.warning(f"SendGrid send failed: {e}")
+        return False
 
 client = AsyncIOMotorClient(MONGO_URL)
 db = client[DB_NAME]
 
 api = APIRouter(prefix="/api")
-
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
 
 
 
@@ -144,7 +175,7 @@ class InviteIn(BaseModel):
 
 # --- Auth ---
 @api.post("/auth/register")
-async def register(body: RegisterIn):
+async def register(body: RegisterIn, background: BackgroundTasks):
     email = body.email.lower().strip()
     existing = await db.users.find_one({"email": email})
     if existing:
@@ -160,14 +191,60 @@ async def register(body: RegisterIn):
         "county": body.county or "",
         "state": "Michigan",
         "total_hours": 0.0,
+        "email_verified": False,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    if body.role == "nonprofit" :
+    if body.role == "nonprofit":
         user_doc["org_name"] = body.org_name or body.name
-        user_doc["org_descripti on"] = body.org_description or ""
+        user_doc["org_description"] = body.org_description or ""
     await db.users.insert_one(user_doc)
+    # Generate verification code, store with 30-min expiry
+    code = f"{random.randint(100000, 999999)}"
+    await db.verification_codes.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "email": email,
+        "code": code,
+        "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat(),
+        "used": False,
+    })
+    # Send email in background (non-blocking)
+    background.add_task(send_verification_email, email, body.name, code)
     token = create_token(user_id, body.role)
-    return {"token": token, "user": clean(user_doc)}
+    return {"token": token, "user": clean(user_doc), "needs_verification": True}
+
+
+@api.post("/auth/verify")
+async def verify_email(body: dict, user: dict = Depends(get_current_user)):
+    code = str(body.get("code", "")).strip()
+    if not code:
+        raise HTTPException(status_code=400, detail="Code is required")
+    record = await db.verification_codes.find_one({
+        "user_id": user["id"], "code": code, "used": False,
+    })
+    if not record:
+        raise HTTPException(status_code=400, detail="Invalid or expired code")
+    expires_at = datetime.fromisoformat(record["expires_at"])
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail="Code expired — resend a new one")
+    await db.verification_codes.update_one({"id": record["id"]}, {"$set": {"used": True}})
+    await db.users.update_one({"id": user["id"]}, {"$set": {"email_verified": True}})
+    return {"ok": True}
+
+
+@api.post("/auth/resend-code")
+async def resend_code(background: BackgroundTasks, user: dict = Depends(get_current_user)):
+    code = f"{random.randint(100000, 999999)}"
+    await db.verification_codes.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "email": user["email"],
+        "code": code,
+        "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat(),
+        "used": False,
+    })
+    background.add_task(send_verification_email, user["email"], user["name"], code)
+    return {"ok": True}
 
 
 @api.post("/auth/login")
@@ -542,6 +619,89 @@ async def mi_meta():
         ],
         "categories": ["Food", "Environment", "Education", "Animals", "Community", "Health", "Youth"],
     }
+
+
+# --- Chat (Opportunity Thread) ---
+class MessageIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+async def _can_access_chat(opp_id: str, user: dict) -> dict:
+    opp = await db.opportunities.find_one({"id": opp_id})
+    if not opp:
+        raise HTTPException(status_code=404, detail="Opportunity not found")
+    if user["role"] == "nonprofit":
+        if opp["nonprofit_id"] != user["id"]:
+            raise HTTPException(status_code=403, detail="Only the hosting nonprofit can chat here")
+    else:  # volunteer
+        signed_up = await db.signups.find_one({"opportunity_id": opp_id, "user_id": user["id"]})
+        if not signed_up:
+            raise HTTPException(status_code=403, detail="Sign up first to join the chat")
+    return opp
+
+
+@api.get("/opportunities/{opp_id}/messages")
+async def list_messages(opp_id: str, user: dict = Depends(get_current_user)):
+    await _can_access_chat(opp_id, user)
+    msgs = await db.messages.find({"opportunity_id": opp_id}).sort("created_at", 1).to_list(500)
+    return [clean(m) for m in msgs]
+
+
+@api.post("/opportunities/{opp_id}/messages")
+async def post_message(opp_id: str, body: MessageIn, user: dict = Depends(get_current_user)):
+    await _can_access_chat(opp_id, user)
+    display_name = user.get("org_name") if user["role"] == "nonprofit" else user["name"]
+    msg = {
+        "id": str(uuid.uuid4()),
+        "opportunity_id": opp_id,
+        "user_id": user["id"],
+        "user_name": display_name,
+        "user_role": user["role"],
+        "text": body.text.strip(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.messages.insert_one(msg)
+    return clean(msg)
+
+
+# --- Streak (2-week rolling) ---
+@api.get("/streak/mine")
+async def my_streak(user: dict = Depends(require_volunteer)):
+    """A streak unit = a 14-day window with at least 1 APPROVED hour log."""
+    logs = await db.hour_logs.find({
+        "user_id": user["id"], "status": "approved",
+    }).to_list(1000)
+    dates = []
+    for l in logs:
+        ts = l.get("approved_at") or l.get("submitted_at")
+        if ts:
+            try:
+                dates.append(datetime.fromisoformat(ts))
+            except Exception:
+                pass
+    if not dates:
+        return {"streak": 0, "windows": [], "next_deadline": None}
+    now = datetime.now(timezone.utc)
+    streak = 0
+    windows: list = []
+    while True:
+        window_end = now - timedelta(days=14 * streak)
+        window_start = now - timedelta(days=14 * (streak + 1))
+        hits = [d for d in dates if window_start <= d <= window_end]
+        if hits:
+            streak += 1
+            windows.append({
+                "index": streak,
+                "start": window_start.isoformat(),
+                "end": window_end.isoformat(),
+                "logs": len(hits),
+            })
+        else:
+            break
+        if streak > 200:
+            break
+    next_deadline = (now + timedelta(days=14)).isoformat()
+    return {"streak": streak, "windows": windows[:8], "next_deadline": next_deadline}
 
 
 # --- Seed ---

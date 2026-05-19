@@ -13,6 +13,7 @@ export default function Hours() {
   const { api, user, refreshMe } = useAuth();
   const [logs, setLogs] = useState<any[]>([]);
   const [myOpps, setMyOpps] = useState<any[]>([]);
+  const [streak, setStreak] = useState<number>(0);
   const [modal, setModal] = useState(false);
   const [selectedOppId, setSelectedOppId] = useState<string | null>(null);
   const [hoursStr, setHoursStr] = useState('');
@@ -21,9 +22,14 @@ export default function Hours() {
 
   const load = useCallback(async () => {
     try {
-      const [l, s] = await Promise.all([api.get('/hours/mine'), api.get('/my/signups')]);
+      const [l, s, st] = await Promise.all([
+        api.get('/hours/mine'),
+        api.get('/my/signups'),
+        api.get('/streak/mine').catch(() => ({ data: { streak: 0 } })),
+      ]);
       setLogs(l.data);
       setMyOpps(s.data);
+      setStreak(st.data?.streak || 0);
       await refreshMe();
     } catch {}
   }, [api, refreshMe]);
@@ -94,6 +100,22 @@ export default function Hours() {
                   <Text style={styles.heroStatNum}>{logs.length}</Text>
                   <Text style={styles.heroStatLbl}>SHIFTS</Text>
                 </View>
+              </View>
+            </View>
+
+            <View style={styles.streakCard}>
+              <View style={styles.streakIconWrap}>
+                <Feather name="zap" size={24} color={colors.cherryRed} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.streakNum} testID="streak-count">
+                  {streak} <Text style={styles.streakUnit}>{streak === 1 ? 'streak' : 'streaks'}</Text>
+                </Text>
+                <Text style={styles.streakMeta}>
+                  {streak === 0
+                    ? 'Log approved hours in the next 14 days to start a streak.'
+                    : `${streak * 2}-week streak alive. Log approved hours every 2 weeks to keep it.`}
+                </Text>
               </View>
             </View>
 
@@ -217,6 +239,21 @@ const styles = StyleSheet.create({
   heroStatNum: { ...font.h3, color: colors.bg },
   heroStatLbl: { ...font.label, color: colors.sandstone, fontSize: 10, marginTop: 2 },
   divider: { width: 1, backgroundColor: 'rgba(255,255,255,0.15)', alignSelf: 'stretch' },
+  streakCard: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+    backgroundColor: colors.bgSecondary,
+    padding: spacing.md, borderRadius: radius.md,
+    marginBottom: spacing.md, ...shadow.ambient,
+    borderLeftWidth: 4, borderLeftColor: colors.cherryRed,
+  },
+  streakIconWrap: {
+    width: 48, height: 48, borderRadius: 24,
+    backgroundColor: colors.cherryRedLight,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  streakNum: { ...font.h2, color: colors.textPrimary },
+  streakUnit: { ...font.bodyMedium, color: colors.textSecondary, fontSize: 16 },
+  streakMeta: { ...font.caption, color: colors.textSecondary, marginTop: 2 },
   logBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     backgroundColor: colors.cherryRed,

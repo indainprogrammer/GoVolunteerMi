@@ -24,17 +24,22 @@ export default function OpportunityDetail() {
     try {
       const { data } = await api.get(`/opportunities/${id}`);
       setOpp(data);
-      if (user?.role === 'volunteer') {
-        const mine = await api.get('/my/signups');
-        setSig; nedUp(mine.data.some((o: any) => o.id === id));
-        const coVol = await api.get(`/opportunities/${id}/co-volunteers`);
-        setCo(coVol.data);
-      }
     } catch {
       setOpp(null);
-    } finally {
       setLoading(false);
+      return;
     }
+    if (user?.role === 'volunteer') {
+      try {
+        const mine = await api.get('/my/signups');
+        setSignedUp(mine.data.some((o: any) => o.id === id));
+      } catch {}
+      try {
+        const coVol = await api.get(`/opportunities/${id}/co-volunteers`);
+        setCo(coVol.data);
+      } catch {}
+    }
+    setLoading(false);
   }, [api, id, user]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
@@ -95,15 +100,24 @@ export default function OpportunityDetail() {
             <TouchableOpacity testID="back-btn" style={styles.iconBtn} onPress={() => router.back()}>
               <Feather name="arrow-left" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
-            {user?.role === 'volunteer' && (
+            <View style={{ flexDirection: 'row', gap: 10 }}>
               <TouchableOpacity
-                testID="invite-btn"
+                testID="chat-btn"
                 style={styles.iconBtn}
-                onPress={() => setInviteOpen(true)}
+                onPress={() => router.push(`/chat/${id}`)}
               >
-                <Feather name="user-plus" size={20} color={colors.textPrimary} />
+                <Feather name="message-circle" size={20} color={colors.textPrimary} />
               </TouchableOpacity>
-            )}
+              {user?.role === 'volunteer' && (
+                <TouchableOpacity
+                  testID="invite-btn"
+                  style={styles.iconBtn}
+                  onPress={() => setInviteOpen(true)}
+                >
+                  <Feather name="user-plus" size={20} color={colors.textPrimary} />
+                </TouchableOpacity>
+              )}
+            </View>
           </SafeAreaView>
         </View>
 

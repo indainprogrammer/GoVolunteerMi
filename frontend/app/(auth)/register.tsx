@@ -48,6 +48,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register({ ...form, role });
+      router.replace('/(auth)/verify');
     } catch (e: any) {
       setError(formatApiError(e));
     } finally {
